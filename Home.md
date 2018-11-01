@@ -1,4 +1,4 @@
-# mbedTLS example integration of the OPTIGA™ Trust X for ESP32
+# mbedTLS example integration of the <br/> OPTIGA™ Trust X for ESP32
 
 <a name="top"></a>
 
