@@ -4,6 +4,7 @@
 
 [tocstart]: # (toc start)
 
+  * [Prerequisites](#prerequisites)
   * [Introduction](#introduction)
   * [Project Structure](#project_structure)
   * [Setup overview](#setup_overview)
@@ -20,6 +21,12 @@
   * [Testing](#testing)
 
 [tocend]: # (toc end)
+
+<a name="prerequisites"></a>
+## Prerequisites
+This example makes use of Espressif IoT Development Framework Version **3.1**. Before completing other steps of this manual, please ensure that you can build and run a hello_world example on your ESP32 device. For this please refer to the [Getting Started Guide](https://docs.espressif.com/projects/esp-idf/en/stable/get-started/).
+
+_Note: This example was tested with the ESP IDF Version 3.1_   
 
 <a name="introduction"></a>
 ## Introduction
