@@ -14,8 +14,12 @@
       * [Generic TLS 1.2 handshake](#tls_generic_flow) 
   * [Setting up TLS Client](#setting_up_tls_client)
       * [Getting the code](#getting_the_code)
-      * [Build](#build_project)
-      * [Flash and Debug](#flash_debug_project)
+      * [Work with the code](#work_with_project)    
+          * [Preconditions](#preconditions)
+          * [OPTIGA™ Trust X Configuration](#trustx_configuration)
+          * [WiFi Configuration](#wifi_configuration)
+          * [Build](#build_project)
+          * [Flash](#flash_project)
   * [Setting up TLS Server](#setting_up_tls_server)
       * [WiFi configuration for Raspberry Pi](#configuration_linux)
       * [OpenSSL Configuration for Raspberry Pi](#configuration_openssl_linux)
@@ -273,7 +277,7 @@ $ echo $IDF_PATH
 ```
 <a name="trustx_configuration"></a>
 #### OPTIGA™ Trust X Configuration
-You can configure your OPTIGA™ Trust X by using `make menuconfig` command within the root project folder (which you have downloaded). The configuration is located under <make menuconfig>->OPTIGA(TM) Trust X->
+You can configure your OPTIGA™ Trust X by using `make menuconfig` command within the root project folder (which you have downloaded). The configuration is located under \<make menuconfig\>->OPTIGA(TM) Trust X->
 There are multiple configurable options:
 1. I2C pinout configuration
   a. Switch on i2c init for OPTIGA(TM) Trust X. You need this in case if you have I2C interface configured somewhere in the system. Default - On
@@ -289,7 +293,7 @@ There are multiple configurable options:
 
 <a name="wifi_configuration"></a>
 #### WiFi Configuration
-Similar to OPTIGA(TM) Trust X you can configure the WiFi password and SSID
+Similar to OPTIGA(TM) Trust X configuration you can enter required WiFi password and SSID
 
 [Top](#top)
 <a name="build_project"></a>
