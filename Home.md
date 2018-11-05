@@ -27,6 +27,8 @@
 ## Prerequisites
 This example makes use of Espressif IoT Development Framework Version **3.1**. Before completing other steps of this manual, please ensure that you can build and run a hello_world example on your ESP32 device. For this please refer to the [Getting Started Guide](https://docs.espressif.com/projects/esp-idf/en/stable/get-started/).
 
+You can configure exact connections between your ESP32 sample and the OPTIGA™ Trust X during the [configuration phase](#trustx_configuration)
+
 _**Note: This example was tested with the ESP IDF Version 3.1**_
 
 <a name="introduction"></a>
@@ -255,6 +257,7 @@ _Important: please don't forget to use `--recursive` option, as this will automa
 <a name="work_with_project"></a>
 ### Work with the code
 
+<a name="preconditions"></a>
 #### Preconditions
 The latter code works as a standalone example for ESP-IDF. In order to build it please ensure you have all environemnt variables properly configured, such as: `IDF_PATH=<path in Linux notation till the ESP IDF; e.g./c/Users/Infineon/git/esp-idf/>` and `PATH=<path to the xtensa toolchain; e.g. /opt/xtensa-esp32-elf/bin:$PATH>`. You can check whether they are properly set by issuing
 ```console
@@ -268,23 +271,36 @@ Infineon@User MINGW32 ~
 $ echo $IDF_PATH
 /c/Users/Infineon/git/esp-idf/>
 ```
-
+<a name="trustx_configuration"></a>
 #### OPTIGA™ Trust X Configuration
 You can configure your OPTIGA™ Trust X by using `make menuconfig` command within the root project folder (which you have downloaded). The configuration is located under <make menuconfig>->OPTIGA(TM) Trust X->
 There are multiple configurable options:
 1. I2C pinout configuration
-2. Select a certificate slot for authentication
-3. Select a private key slot for authentication
+  a. Switch on i2c init for OPTIGA(TM) Trust X. You need this in case if you have I2C interface configured somewhere in the system. Default - On
+  b. SCL pin number. Default - GPIO 22
+  c. SDA pin number. Default - GPIO 21
+  d Software Reset pin number. Default - GPIO 23
+  e. Master Instance on ESP. Default - 0
+  f. I2C Baudrate. Default - 400kHz
+2. Select a certificate slot for authentication (four slots are available). Default - first slot (0xE0E0)  
+3. Select a private key slot for authentication (four slots are available). Default - first slot (0xE0F0)
 
 [Top](#top)
 
+<a name="wifi_configuration"></a>
+#### WiFi Configuration
+Similar to OPTIGA(TM) Trust X you can configure the WiFi password and SSID
+
+[Top](#top)
 <a name="build_project"></a>
 #### Build
+As with a standard ESP-IDF example type in `make` in order to build the project
 
 [Top](#top)
 
-<a name="flash_debug_project"></a>
-#### Flash and Debug
+<a name="flash_project"></a>
+#### Flash
+As with a standard ESP-IDF example type in `make flash monitor` in order to build the project and start viewing debug messages (for instance like [below](#Testing)) 
 
 [Top](#top)
 
