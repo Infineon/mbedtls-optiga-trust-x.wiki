@@ -8,6 +8,7 @@
   * [Introduction](#introduction)
   * [Project Structure](#project_structure)
   * [Setup overview](#setup_overview)
+  * [How we use OPTIGA™ Trust X with mbedTLS](#howto_mbedtls)
   * [Transport Layer Security Protocol (TLS)](#tls)
       * [Introduction to TLS](#tls_intro) 
       * [Generic TLS 1.2 handshake](#tls_generic_flow) 
@@ -30,6 +31,7 @@ _Note: This example was tested with the ESP IDF Version 3.1_
 
 <a name="introduction"></a>
 ## Introduction
+[mbed TLS](https://tls.mbed.org/) (previously PolarSSL) is a wide-known implementation of the [TLS and SSL](https://en.wikipedia.org/wiki/Transport_Layer_Security) protocols and the respective cryptographic algorithms. It is dual-licensed with the Apache License version 2.0 (with GPLv2 also available).
 
 <a name="project_structure"></a>
 ## Project structure
@@ -41,6 +43,114 @@ One possible setup is depicted below:
 
 
 [Top](#top)
+
+<a name="howto_mbedtls"></a>
+## How we use OPTIGA™ Trust X with mbedTLS
+Even though this particular example demonstrated a TLS connection using WiFi-chip ESP32, the way how mbedTLS is used here is generic for all mbedTLS capable systems.
+If you consider the following code snippet to generate Shared Secret using Elliptic Curve Diffie-Hellman key deriviation algorithm from mbedTLS version [12.13.1](https://github.com/ARMmbed/mbedtls/tree/mbedtls-2.13.1) you will see:
+```c
+#if !defined(MBEDTLS_ECDH_COMPUTE_SHARED_ALT)
+/*
+ * Compute shared secret (SEC1 3.3.1)
+ */
+int mbedtls_ecdh_compute_shared( mbedtls_ecp_group *grp, mbedtls_mpi *z,
+                         const mbedtls_ecp_point *Q, const mbedtls_mpi *d,
+                         int (*f_rng)(void *, unsigned char *, size_t),
+                         void *p_rng )
+{
+    int ret;
+    mbedtls_ecp_point P;
+
+    mbedtls_ecp_point_init( &P );
+
+    /*
+     * Make sure Q is a valid pubkey before using it
+     */
+    MBEDTLS_MPI_CHK( mbedtls_ecp_check_pubkey( grp, Q ) );
+
+    MBEDTLS_MPI_CHK( mbedtls_ecp_mul( grp, &P, d, Q, f_rng, p_rng ) );
+
+    if( mbedtls_ecp_is_zero( &P ) )
+    {
+        ret = MBEDTLS_ERR_ECP_BAD_INPUT_DATA;
+        goto cleanup;
+    }
+
+    MBEDTLS_MPI_CHK( mbedtls_mpi_copy( z, &P.X ) );
+
+cleanup:
+    mbedtls_ecp_point_free( &P );
+
+    return( ret );
+}
+#endif /* MBEDTLS_ECDH_COMPUTE_SHARED_ALT */
+```
+
+where the condition `#if !defined(MBEDTLS_ECDH_COMPUTE_SHARED_ALT)` checks whether a user has defined the macro `MBEDTLS_ECDH_COMPUTE_SHARED_ALT`, if so a compiler should consider including an **alt*ernative function implementation. By defining somewhere in the code the substituting function, the user can include it's own implementation for the Shared Secret Generation. For instance, below you can see how the same is done with OPTIGA™ Trust X
+
+```c
+#ifdef MBEDTLS_ECDH_COMPUTE_SHARED_ALT
+/*
+ * Compute shared secret (SEC1 3.3.1)
+ */
+int mbedtls_ecdh_compute_shared( mbedtls_ecp_group *grp, mbedtls_mpi *z,
+                               const mbedtls_ecp_point *Q, const mbedtls_mpi *d,
+                               int (*f_rng)(void *, unsigned char *, size_t),
+                               void *p_rng )
+{
+    uint32_t status;
+    public_key_from_host_t publickey;
+    uint8_t public_key_out[100];
+    size_t public_key_length;
+    uint8_t buf[100];
+
+    //Step1: Prepare the public key material as expected by security chip
+    //checking gid against the supported curves of OPTIGA Trust X
+    if( (grp->id == MBEDTLS_ECP_DP_SECP256R1) || (grp->id  == MBEDTLS_ECP_DP_SECP384R1))
+    {
+    	grp->id == MBEDTLS_ECP_DP_SECP256R1 ? (publickey.curve = OPTIGA_ECC_NIST_P_256)
+                                            : (publickey.curve = OPTIGA_ECC_NIST_P_384);
+
+		mbedtls_ecp_point_write_binary(grp, Q, MBEDTLS_ECP_PF_UNCOMPRESSED, &public_key_length, &public_key_out[3], 100);
+
+	if(publickey.curve == OPTIGA_ECC_NIST_P_256)
+        {
+            public_key_out[0] = 0x03;
+            public_key_out[1] = 0x42;
+            public_key_out[2] = 0x00;
+        }
+        else
+        {
+            public_key_out[0] = 0x03;
+            public_key_out[1] = 0x62;
+            public_key_out[2] = 0x00;
+        }
+
+	publickey.public_key = public_key_out;
+	publickey.length = public_key_length + 3;
+
+        //Invoke optiga command to generate shared secret and store in the OID/buffer.
+        status = optiga_crypt_ecdh(OPTIGA_KEY_STORE_ID_E0F3, &publickey, 1, buf);
+
+        if ( status != OPTIGA_LIB_SUCCESS )
+        {
+            status = MBEDTLS_ERR_ECP_BAD_INPUT_DATA;
+        }
+
+	mbedtls_mpi_read_binary( z, buf, mbedtls_mpi_size( &grp->P ) );
+    }
+    else
+    {
+        //error state set indicates unexpected gid to OPTIGA Trust X
+        status = MBEDTLS_ERR_ECP_BAD_INPUT_DATA;
+    }
+
+    return status;
+}
+#endif
+```
+The latter function demonstrate how a user can generate a shared secret using a provided public key component and internal private key with the `optiga_crypt_ecdh()` function.
+This and other alternative mbedTLS functions you can find in the OPTIGA™ Trust X Application Note Framework (ANF) used in this example [<anf_root>/examples/mbedtls_port](https://github.com/Infineon/optiga-trust-x/tree/master/examples/mbedtls_port)
 
 <a name="tls"></a>
 ## Transport Layer Security Protocol (TLS)
