@@ -236,8 +236,6 @@ The figure below depicts TLS message flights for full Handshake.
 
 ```
 <MessageType>* - optional
-  
-[Top](#top)
 
 [Top](#top)
 
@@ -254,11 +252,30 @@ foo@bar:~$ git clone --recursive https://github.com/Infineon/mbedtls-optiga-trus
 _Important: please don't forget to use `--recursive` option, as this will automatically download the OPTIGA™ Trust X Application Notes Framework_
 
 [Top](#top)
-
-
-[Top](#top)
 <a name="work_with_project"></a>
 ### Work with the code
+
+#### Preconditions
+The latter code works as a standalone example for ESP-IDF. In order to build it please ensure you have all environemnt variables properly configured, such as: `IDF_PATH=<path in Linux notation till the ESP IDF; e.g./c/Users/Infineon/git/esp-idf/>` and `PATH=<path to the xtensa toolchain; e.g. /opt/xtensa-esp32-elf/bin:$PATH>`. You can check whether they are properly set by issuing
+```console
+Infineon@User MINGW32 ~
+$ echo $PATH
+/opt/xtensa-esp32-elf/bin:$PATH>
+```
+and
+```console
+Infineon@User MINGW32 ~
+$ echo $IDF_PATH
+/c/Users/Infineon/git/esp-idf/>
+```
+
+#### OPTIGA™ Trust X Configuration
+You can configure your OPTIGA™ Trust X by using `make menuconfig` command within the root project folder (which you have downloaded). The configuration is located under <make menuconfig>->OPTIGA(TM) Trust X->
+There are multiple configurable options:
+1. I2C pinout configuration
+2. Select a certificate slot for authentication
+3. Select a private key slot for authentication
+
 [Top](#top)
 
 <a name="build_project"></a>
