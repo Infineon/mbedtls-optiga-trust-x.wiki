@@ -280,12 +280,12 @@ $ echo $IDF_PATH
 You can configure your OPTIGA™ Trust X by using `make menuconfig` command within the root project folder (which you have downloaded). The configuration is located under \<make menuconfig\>->OPTIGA(TM) Trust X->
 There are multiple configurable options:
 1. I2C pinout configuration
-  a. Switch on i2c init for OPTIGA(TM) Trust X. You need this in case if you have I2C interface configured somewhere in the system. Default - On
-  b. SCL pin number. Default - GPIO 22
-  c. SDA pin number. Default - GPIO 21
-  d Software Reset pin number. Default - GPIO 23
-  e. Master Instance on ESP. Default - 0
-  f. I2C Baudrate. Default - 400kHz
+  * Switch on i2c init for OPTIGA(TM) Trust X. You need this in case if you have I2C interface configured somewhere in the system. Default - On
+  * SCL pin number. Default - GPIO 22
+  * SDA pin number. Default - GPIO 21
+  * Software Reset pin number. Default - GPIO 23
+  * Master Instance on ESP. Default - 0
+  * I2C Baudrate. Default - 400kHz
 2. Select a certificate slot for authentication (four slots are available). Default - first slot (0xE0E0)  
 3. Select a private key slot for authentication (four slots are available). Default - first slot (0xE0F0)
 
